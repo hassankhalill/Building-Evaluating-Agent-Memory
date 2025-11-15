@@ -1,0 +1,99 @@
+# Configuration for Agent Memory System
+
+# Short-Term Memory
+stm:
+  max_tokens: 2000
+  type: "rolling_buffer"  # Options: rolling_buffer, summarize
+  window_size: 10
+
+# Long-Term Memory
+ltm:
+  db_path: "data/ltm.db"
+  write_policy:
+    salience_threshold: 0.7
+    save_successful_outcomes: true
+  max_facts: 1000
+
+# Entity Memory
+entity_memory:
+  enabled: true
+  storage_path: "data/entities.json"
+  track_types:
+    - person
+    - organization
+    - tool
+    - topic
+    - project
+
+# RAG Configuration
+rag:
+  persist_directory: "data/vector_store"
+
+  # Chunking
+  chunking:
+    strategy: "fixed"
+    chunk_size: 256
+    chunk_overlap: 50
+    fixed:
+      chunk_size: 256
+      chunk_overlap: 50
+    recursive:
+      chunk_size: 256
+      chunk_overlap: 50
+      separators: ["\n\n", "\n", ". ", " ", ""]
+
+  # Embeddings
+  embeddings:
+    model: "text-embedding-3-small"
+    batch_size: 100
+    config_1:
+      model: "text-embedding-3-small"
+      dimensions: 1536
+    config_2:
+      model: "text-embedding-3-large"
+      dimensions: 3072
+
+  # Vector Store
+  vector_store:
+    type: "chroma"
+    collection_name: "documents"
+    persist_directory: "data/vector_store"
+
+  # Retrieval
+  retrieval:
+    top_k: 5
+    similarity_threshold: 0.0
+    rerank: false
+
+# Agent Configuration
+agent:
+  use_ltm: true
+  use_entity_memory: true
+  use_rag: true
+
+# Evaluation
+evaluation:
+  metrics:
+    - hit_rate
+    - mrr
+    - semantic_similarity
+    - latency
+  k_values: [1, 3, 5]
+  semantic_similarity_model: "all-MiniLM-L6-v2"
+
+# Ablation Studies
+ablations:
+  chunk_sizes: [256, 512, 1024]
+  chunking_strategies: ["fixed", "recursive"]
+  embedding_models: ["text-embedding-3-small", "text-embedding-3-large"]
+  memory_policies: ["stm_only", "stm_ltm"]
+
+# Corpus
+corpus:
+  path: null
+  num_documents: 26
+
+# Questions
+questions:
+  path: null
+  num_questions: 20
